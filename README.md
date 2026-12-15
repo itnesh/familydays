@@ -10,4 +10,4 @@ Private Web-App zur Kostenaufteilung in den Ferien. PWA fürs Smartphone, Login 
 - Zugriff: nur die in den Firestore-Regeln freigegebenen Google-Konten. Die Regeln liegen bewusst nur in der Firebase Console.
 
 ## Update
-Nach Änderungen an `app.js` oder `style.css` die Nummer `?v=` in `index.html` und `sw.js` sowie `familydays-v1` in `sw.js` erhöhen und pushen.
+Nach Änderungen an `app.js` oder `style.css` die Nummer `?v=` in `index.html` und `sw.js` sowie den Cache-Namen `familydays-vN` in `sw.js` erhöhen und pushen.

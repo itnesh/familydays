@@ -65,3 +65,11 @@ button.card{display:block;width:100%;border:0;text-align:left}
 .top{height:calc(94px + var(--st))}.top.big{height:calc(270px + var(--st))}.top #bg{height:calc(270px + var(--st))}.top .in{padding-top:calc(12px + var(--st))}
 .sheet{max-height:calc(100% - var(--st) - 24px)}.ft{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 #bar{max-width:760px;margin:auto;padding:0 16px}.out nav{display:none}
+
+/* Jede Seite mindestens bildschirmhoch, sonst sitzt die Navigation auf dem iPhone bei kurzen Seiten zu hoch */
+body{min-height:calc(100vh + var(--st) + 1px)}
+.sh .ed{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+nav a{position:relative}nav em{position:absolute;top:0;left:calc(50% + 5px);min-width:19px;height:19px;border-radius:10px;padding:0 5px;background:#D32F2F;color:#fff;font:700 12px/19px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.rc img{cursor:zoom-in}
+#zoom{position:fixed;inset:0;z-index:80;background:#111}#zoom div{position:absolute;inset:0;overflow:auto;padding:calc(var(--st) + 60px) 0 env(safe-area-inset-bottom,0px)}#zoom img{display:block;width:100%;max-width:760px;margin:auto;cursor:zoom-in}#zoom.in img{width:240%;max-width:none;cursor:zoom-out}
+#zoom button{position:fixed;z-index:1;top:calc(var(--st) + 8px);right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:26px;line-height:1}

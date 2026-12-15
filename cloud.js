@@ -40,12 +40,25 @@ export const getFoto = async id => { const s = await getDoc(ref('fotos', id)); r
 export async function ask(prompt, dataUrl) {
   if (!RECAPTCHA_KEY) throw Object.assign(new Error('App Check fehlt'), { grund: 'App Check nicht eingerichtet' });
   const ai = getAI(app, { backend: new GoogleAIBackend() });
-  let err;
-  for (const model of MODELLE) try {
-    const r = await getGenerativeModel(ai, { model, generationConfig: { responseMimeType: 'application/json' } }, { timeout: 120000 })
-      .generateContent([{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] } }]);
-    return r.response.text();
-  } catch (e) { err = e; console.error(model, e); }
-  const s = err?.customErrorData?.status;
-  throw Object.assign(err, { grund: s === 429 ? 'Gratis-Limit erreicht, später' : s === 401 || s === 403 || String(err?.code).includes('app-check') || String(err?.code).includes('appCheck') ? 'KI-Zugriff abgelehnt (App Check)' : '' });
+  const warten = ms => new Promise(r => setTimeout(r, ms)), log = [];
+  let limit = 0, gesperrt = 0;
+  for (let runde = 0; runde < 2; runde++) {
+    let kurz = false; // Minutenlimit oder Überlastung: nach einer Pause nochmals
+    for (const model of MODELLE) try {
+      const r = await getGenerativeModel(ai, { model, generationConfig: { responseMimeType: 'application/json' } }, { timeout: 120000 })
+        .generateContent([{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] } }]);
+      const t = r.response.text();
+      JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); // unvollständige Antwort: nächstes Modell
+      return t;
+    } catch (e) {
+      const s = e?.customErrorData?.status, m = String(e?.message || e);
+      console.error(model, e); log.push(`${model}: ${s || ''} ${m.replace(/https?:\S+/g, '').slice(0, 130)}`);
+      if (s === 429) { limit++; if (!/per ?day/i.test(m)) kurz = true; }
+      else if (s >= 500) kurz = true;
+      else if (s === 401 || s === 403 || /app-?check/i.test(String(e?.code) + m)) gesperrt++;
+    }
+    if (!kurz || runde) break;
+    await warten(35000);
+  }
+  throw Object.assign(new Error('Scan fehlgeschlagen'), { detail: log.slice(-MODELLE.length).join(' | '), grund: gesperrt ? 'KI-Zugriff abgelehnt (App Check)' : limit ? 'Gratis-Limit erreicht, später' : '' });
 }
