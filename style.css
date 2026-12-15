@@ -73,3 +73,9 @@ nav a{position:relative}nav em{position:absolute;top:0;left:calc(50% + 5px);min-
 .rc img{cursor:zoom-in}
 #zoom{position:fixed;inset:0;z-index:80;background:#111}#zoom div{position:absolute;inset:0;overflow:auto;padding:calc(var(--st) + 60px) 0 env(safe-area-inset-bottom,0px)}#zoom img{display:block;width:100%;max-width:760px;margin:auto;cursor:zoom-in}#zoom.in img{width:240%;max-width:none;cursor:zoom-out}
 #zoom button{position:fixed;z-index:1;top:calc(var(--st) + 8px);right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:#111;font-size:26px;line-height:1}
+
+/* Anzahl und Anteile */
+.q{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}.st{display:inline-flex;align-items:center;background:var(--grey);border-radius:12px}.st button{width:44px;height:40px;border:0;background:none;font-size:20px;font-weight:600}.st b{min-width:30px;text-align:center}
+.sg{display:inline-flex;background:#E6E2D8;border-radius:12px;padding:3px}.sg button{border:0;background:none;min-height:34px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:550;color:var(--muted)}.sg .on{background:#fff;color:var(--ink)}
+.qh{margin:8px 2px 0}
+.pb.on[data-n]::after{content:attr(data-n);background:var(--acc);color:#fff;width:auto;min-width:22px;height:22px;border-radius:11px;padding:0 5px;font:700 12px/22px Inter,sans-serif;text-align:center;right:-8px}
