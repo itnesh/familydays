@@ -79,3 +79,11 @@ nav a{position:relative}nav em{position:absolute;top:0;left:calc(50% + 5px);min-
 .sg{display:inline-flex;background:#E6E2D8;border-radius:12px;padding:3px}.sg button{border:0;background:none;min-height:34px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:550;color:var(--muted)}.sg .on{background:#fff;color:var(--ink)}
 .qh{margin:8px 2px 0}
 .pb.on[data-n]::after{content:attr(data-n);background:var(--acc);color:#fff;width:auto;min-width:22px;height:22px;border-radius:11px;padding:0 5px;font:700 12px/22px Inter,sans-serif;text-align:center;right:-8px}
+
+/* Alle Felder gleich hoch und gleich breit, auch Auswahl und Datum auf iOS */
+.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+input:not([type=checkbox]):not(.hid),select{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;height:48px;min-height:48px;margin:0;line-height:24px;padding:12px;border-radius:12px}
+select{padding-right:34px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%235F6862' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/16px}
+input[type=date]{text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:24px}
+.ft>.mut{display:block;margin-top:4px}
