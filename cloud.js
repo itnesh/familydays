@@ -4,7 +4,7 @@ import { getAuth, onAuthStateChanged, getRedirectResult, signInWithPopup, signIn
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, deleteDoc, getDoc } from './vendor/firebase-firestore.js';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from './vendor/firebase-app-check.js';
 import { getAI, getGenerativeModel, GoogleAIBackend } from './vendor/firebase-ai.js';
-import { FIREBASE, RECAPTCHA_KEY, MODELLE } from './config.js';
+import { FIREBASE, RECAPTCHA_KEY, MODELLE, GENAU } from './config.js';
 
 const app = initializeApp(FIREBASE);
 if (RECAPTCHA_KEY) try { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true }); } catch (e) { console.error(e); }
@@ -37,19 +37,22 @@ export const put = (c, id, o) => { setDoc(ref(c, id), o).catch(e => on.error(e))
 export const del = (c, id) => { deleteDoc(ref(c, id)).catch(e => on.error(e)); };
 export const putFoto = (id, d) => d ? put('fotos', id, { d }) : del('fotos', id);
 export const getFoto = async id => { const s = await getDoc(ref('fotos', id)); return s.exists() ? s.data().d : null; };
-export async function ask(prompt, dataUrl) {
+let zuletzt = '';
+export const modell = () => zuletzt;
+export async function ask(prompt, dataUrl, genau) {
+  const liste = genau ? GENAU : MODELLE;
   if (!RECAPTCHA_KEY) throw Object.assign(new Error('App Check fehlt'), { grund: 'App Check nicht eingerichtet' });
   const ai = getAI(app, { backend: new GoogleAIBackend() });
   const warten = ms => new Promise(r => setTimeout(r, ms)), log = [];
   let limit = 0, gesperrt = 0;
   for (let runde = 0; runde < 2; runde++) {
     let kurz = false; // Minutenlimit oder Überlastung: nach einer Pause nochmals
-    for (const model of MODELLE) try {
-      const r = await getGenerativeModel(ai, { model, generationConfig: { responseMimeType: 'application/json' } }, { timeout: 120000 })
+    for (const model of liste) try {
+      const r = await getGenerativeModel(ai, { model, generationConfig: { responseMimeType: 'application/json' } }, { timeout: model.includes('lite') ? 40000 : 90000 })
         .generateContent([{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] } }]);
       const t = r.response.text();
       JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); // unvollständige Antwort: nächstes Modell
-      return t;
+      zuletzt = model; return t;
     } catch (e) {
       const s = e?.customErrorData?.status, m = String(e?.message || e);
       console.error(model, e); log.push(`${model}: ${s || ''} ${m.replace(/https?:\S+/g, '').slice(0, 130)}`);
@@ -57,8 +60,8 @@ export async function ask(prompt, dataUrl) {
       else if (s >= 500) kurz = true;
       else if (s === 401 || s === 403 || /app-?check/i.test(String(e?.code) + m)) gesperrt++;
     }
-    if (!kurz || runde) break;
+    if (!kurz || runde || genau) break;
     await warten(35000);
   }
-  throw Object.assign(new Error('Scan fehlgeschlagen'), { detail: log.slice(-MODELLE.length).join(' | '), grund: gesperrt ? 'KI-Zugriff abgelehnt (App Check)' : limit ? 'Gratis-Limit erreicht, später' : '' });
+  throw Object.assign(new Error('Scan fehlgeschlagen'), { detail: log.slice(-liste.length).join(' | '), grund: gesperrt ? 'KI-Zugriff abgelehnt (App Check)' : limit ? 'Gratis-Limit erreicht, später' : '' });
 }

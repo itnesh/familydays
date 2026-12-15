@@ -1,6 +1,6 @@
 // Netzwerk zuerst, Cache als Reserve für offline. Die Daten speichert Firestore selbst.
-const C = 'familydays-v4';
-const SHELL = ['./', 'index.html', 'style.css?v=4', 'app.js?v=4', 'cloud.js', 'config.js', 'manifest.json', 'icons/icon-192.png', ...['app', 'auth', 'firestore', 'ai', 'app-check'].map(x => `vendor/firebase-${x}.js`)];
+const C = 'familydays-v5';
+const SHELL = ['./', 'index.html', 'style.css?v=5', 'app.js?v=5', 'cloud.js', 'config.js', 'manifest.json', 'icons/icon-192.png', ...['app', 'auth', 'firestore', 'ai', 'app-check'].map(x => `vendor/firebase-${x}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('familydays-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
