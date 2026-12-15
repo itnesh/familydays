@@ -92,3 +92,5 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:24px}
 .sh{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);gap:8px}.sh>:first-child{justify-self:start}.sh>:last-child{justify-self:end}.sh>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .tt{font-size:26px;line-height:1.15;letter-spacing:-.025em;font-weight:750;margin:14px 2px 0;overflow-wrap:anywhere;text-wrap:balance}.ts{margin:5px 2px 14px;color:var(--muted)}.tt+.card{margin-top:14px}
 .card>.ln,.card>.tap>.ln{align-items:center}
+
+.sh2 section{padding:13px 16px}.sh2 section+section{border-top:1px solid var(--line)}.sh2 .ln{align-items:center;margin:0}.sh2 .ln+.ln{margin-top:8px}.sh2 .av{margin-right:5px}
