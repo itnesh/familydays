@@ -95,3 +95,6 @@ input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:24px}
 
 .sh2 section{padding:13px 16px}.sh2 section+section{border-top:1px solid var(--line)}.sh2 .ln{align-items:center;margin:0}.sh2 .ln+.ln{margin-top:8px}.sh2 .av{margin-right:5px}
 .sh2 .cu{margin-right:0}
+
+/* Im Popup scrollt nur das Popup */
+.bd,.sh,.ft{touch-action:none}.sb,#zoom div{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
